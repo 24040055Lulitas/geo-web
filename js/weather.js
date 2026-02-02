@@ -30,6 +30,14 @@ class WeatherManager {
                         <span>---</span>
                     </div>
                 </div>
+                <div class="weather-controls">
+                    <button class="minimize-weather" onclick="weatherManager.toggleMinimize()" title="Minimizar">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <button class="close-weather" onclick="weatherManager.hideWidget()" title="Cerrar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
             </div>
             <div class="weather-details">
                 <div class="weather-detail-item">
@@ -60,6 +68,36 @@ class WeatherManager {
             </div>
         `;
         document.body.appendChild(weatherWidget);
+    }
+
+    toggleMinimize() {
+        const widget = document.getElementById('weather-widget');
+        const icon = widget.querySelector('.minimize-weather i');
+        
+        widget.classList.toggle('minimized');
+        
+        if (widget.classList.contains('minimized')) {
+            icon.className = 'fas fa-chevron-up';
+        } else {
+            icon.className = 'fas fa-chevron-down';
+        }
+    }
+
+    hideWidget() {
+        const widget = document.getElementById('weather-widget');
+        widget.classList.remove('active');
+        widget.classList.remove('minimized'); // Reset minimizado al cerrar
+        
+        // Resetear icono de minimizar
+        const icon = widget.querySelector('.minimize-weather i');
+        if (icon) {
+            icon.className = 'fas fa-chevron-down';
+        }
+    }
+
+    showWidget() {
+        const widget = document.getElementById('weather-widget');
+        widget.classList.add('active');
     }
 
     async getWeatherByCoords(lat, lng, locationName = '') {
@@ -191,8 +229,8 @@ class WeatherManager {
         document.getElementById('visibility-value').textContent = `${(data.visibility / 1000).toFixed(1)} km`;
         document.getElementById('pressure-value').textContent = `${data.main.pressure} hPa`;
         
-        // Animación de entrada
-        widget.classList.add('active');
+        // Mostrar widget automáticamente
+        this.showWidget();
         
         // Color del widget según temperatura
         this.updateWidgetColor(data.main.temp);
@@ -345,7 +383,7 @@ weatherStyles.textContent = `
         position: fixed;
         bottom: 30px;
         left: 30px;
-        width: 320px;
+        width: 280px;
         background: var(--card-bg);
         backdrop-filter: blur(20px);
         border-radius: 20px;
@@ -353,37 +391,86 @@ weatherStyles.textContent = `
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
         z-index: 9997;
         opacity: 0;
+        visibility: hidden;
         transform: translateY(20px);
         transition: all 0.5s ease;
         overflow: hidden;
+        max-height: 600px;
     }
 
     #weather-widget.active {
         opacity: 1;
+        visibility: visible;
         transform: translateY(0);
+    }
+
+    #weather-widget.minimized {
+        max-height: 120px;
+    }
+
+    #weather-widget.minimized .weather-details,
+    #weather-widget.minimized .weather-footer {
+        display: none;
     }
 
     .weather-widget-content {
         background: var(--gradient-2);
-        padding: 1.5rem;
+        padding: 1rem;
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.8rem;
+        position: relative;
+    }
+
+    .weather-controls {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        display: flex;
+        gap: 0.3rem;
+    }
+
+    .minimize-weather,
+    .close-weather {
+        background: rgba(0, 0, 0, 0.2);
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        font-size: 0.9rem;
+    }
+
+    .minimize-weather:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+    }
+
+    .close-weather:hover {
+        background: rgba(255, 0, 0, 0.7);
+        transform: scale(1.1);
     }
 
     .weather-icon-container {
         background: rgba(255, 255, 255, 0.2);
-        width: 70px;
-        height: 70px;
+        width: 60px;
+        height: 60px;
         border-radius: 15px;
         display: flex;
         align-items: center;
         justify-content: center;
         backdrop-filter: blur(10px);
+        flex-shrink: 0;
     }
 
     .weather-main-icon {
-        font-size: 2.5rem;
+        font-size: 2rem;
         color: #fff;
         animation: float 3s ease-in-out infinite;
     }
@@ -394,21 +481,21 @@ weatherStyles.textContent = `
     }
 
     .weather-temp {
-        font-size: 2.5rem;
+        font-size: 2rem;
         font-weight: 800;
         line-height: 1;
-        margin-bottom: 0.3rem;
+        margin-bottom: 0.2rem;
     }
 
     .weather-condition {
-        font-size: 1rem;
+        font-size: 0.85rem;
         font-weight: 600;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.3rem;
         text-transform: capitalize;
     }
 
     .weather-location {
-        font-size: 0.9rem;
+        font-size: 0.8rem;
         display: flex;
         align-items: center;
         gap: 0.3rem;
@@ -507,18 +594,33 @@ weatherStyles.textContent = `
     /* Responsive */
     @media (max-width: 768px) {
         #weather-widget {
-            bottom: 90px;
+            bottom: 20px;
             left: 20px;
-            width: calc(100% - 40px);
-            max-width: 320px;
+            right: 20px;
+            width: auto;
+            max-width: 100%;
         }
 
         .weather-widget-content {
-            padding: 1rem;
+            padding: 0.8rem;
         }
 
         .weather-details {
             padding: 0.8rem 1rem;
+            gap: 0.8rem;
+        }
+
+        .weather-icon-container {
+            width: 50px;
+            height: 50px;
+        }
+
+        .weather-main-icon {
+            font-size: 1.5rem;
+        }
+
+        .weather-temp {
+            font-size: 1.5rem;
         }
     }
 `;

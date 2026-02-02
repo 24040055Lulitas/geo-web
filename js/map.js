@@ -6,19 +6,54 @@ class GeoMap {
         this.customMarkers = [];
         this.defaultLocation = [25.4260, -100.9737]; // Saltillo, Coahuila
         this.defaultZoom = 13;
+        this.currentLayer = null;
+        this.mapLayers = {
+            streets: {
+                name: '🗺️ Calles',
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            },
+            dark: {
+                name: '🌙 Oscuro',
+                url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            },
+            satellite: {
+                name: '🛰️ Satélite',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+            },
+            terrain: {
+                name: '⛰️ Terreno',
+                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+                attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>'
+            },
+            voyager: {
+                name: '🗺️ Voyager',
+                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            },
+            watercolor: {
+                name: '🎨 Acuarela',
+                url: 'https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg',
+                attribution: '&copy; <a href="https://stadiamaps.com/" target="_blank">Stadia Maps</a> &copy; <a href="https://www.stamen.com/" target="_blank">Stamen Design</a> &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/about" target="_blank">OpenStreetMap</a> contributors'
+            }
+        };
+        this.currentLayerKey = 'dark';
     }
 
     // Inicializar el mapa
     initMap() {
         // Crear el mapa centrado en Saltillo
-        this.map = L.map('map').setView(this.defaultLocation, this.defaultZoom);
+        this.map = L.map('map', {
+            attributionControl: false // Ocultar atribuciones para evitar cuadros blancos
+        }).setView(this.defaultLocation, this.defaultZoom);
 
-        // Agregar capa de OpenStreetMap con estilo oscuro
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(this.map);
+        // Agregar capa inicial
+        this.changeMapLayer(this.currentLayerKey);
+
+        // Crear selector de capas
+        this.createLayerSelector();
 
         // Evento de clic en el mapa para agregar marcador
         this.map.on('click', (e) => {
@@ -32,6 +67,78 @@ class GeoMap {
         }).addTo(this.map);
 
         console.log('✅ Mapa inicializado correctamente');
+    }
+
+    // Crear selector de capas de mapa
+    createLayerSelector() {
+        const selector = document.createElement('div');
+        selector.className = 'map-layer-selector';
+        selector.innerHTML = `
+            <button class="layer-selector-btn" onclick="geoMap.toggleLayerPanel()">
+                <i class="fas fa-layer-group"></i>
+                <span>Capas</span>
+            </button>
+            <div class="layer-panel" id="layer-panel">
+                <div class="layer-panel-header">
+                    <h4><i class="fas fa-map"></i> Tipo de Mapa</h4>
+                </div>
+                <div class="layer-options">
+                    ${Object.keys(this.mapLayers).map(key => `
+                        <button class="layer-option ${key === this.currentLayerKey ? 'active' : ''}" 
+                                data-layer="${key}"
+                                onclick="geoMap.selectLayer('${key}')">
+                            ${this.mapLayers[key].name}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        document.body.appendChild(selector);
+    }
+
+    // Cambiar capa del mapa
+    changeMapLayer(layerKey) {
+        if (!this.mapLayers[layerKey]) return;
+
+        // Remover capa actual si existe
+        if (this.currentLayer) {
+            this.map.removeLayer(this.currentLayer);
+        }
+
+        // Agregar nueva capa
+        const layer = this.mapLayers[layerKey];
+        this.currentLayer = L.tileLayer(layer.url, {
+            attribution: layer.attribution,
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(this.map);
+
+        this.currentLayerKey = layerKey;
+
+        // Guardar preferencia
+        localStorage.setItem('preferred_map_layer', layerKey);
+    }
+
+    // Seleccionar capa desde el panel
+    selectLayer(layerKey) {
+        this.changeMapLayer(layerKey);
+
+        // Actualizar UI
+        document.querySelectorAll('.layer-option').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-layer="${layerKey}"]`).classList.add('active');
+
+        // Cerrar panel
+        this.toggleLayerPanel();
+
+        this.showSuccess(`Mapa cambiado a: ${this.mapLayers[layerKey].name}`);
+    }
+
+    // Toggle del panel de capas
+    toggleLayerPanel() {
+        const panel = document.getElementById('layer-panel');
+        panel.classList.toggle('active');
     }
 
     // Obtener ubicación actual del usuario con GPS
@@ -429,6 +536,144 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// Estilos para el selector de capas
+const layerStyles = document.createElement('style');
+layerStyles.textContent = `
+    .map-layer-selector {
+        position: absolute;
+        top: 90px;
+        left: 10px;
+        z-index: 1000;
+    }
+
+    .layer-selector-btn {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border: 2px solid var(--primary-color);
+        padding: 0.8rem 1.2rem;
+        border-radius: 10px;
+        color: var(--text-light);
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .layer-selector-btn:hover {
+        background: var(--primary-color);
+        color: var(--darker-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(0, 217, 255, 0.4);
+    }
+
+    .layer-selector-btn i {
+        font-size: 1.1rem;
+    }
+
+    .layer-panel {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border: 2px solid var(--primary-color);
+        border-radius: 15px;
+        padding: 1rem;
+        min-width: 200px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .layer-panel.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .layer-panel-header {
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+    }
+
+    .layer-panel-header h4 {
+        margin: 0;
+        color: var(--primary-color);
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .layer-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .layer-option {
+        background: rgba(0, 217, 255, 0.05);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        padding: 0.7rem 1rem;
+        border-radius: 8px;
+        color: var(--text-light);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .layer-option:hover {
+        background: rgba(0, 217, 255, 0.1);
+        border-color: var(--primary-color);
+        transform: translateX(5px);
+    }
+
+    .layer-option.active {
+        background: var(--gradient-2);
+        border-color: var(--secondary-color);
+        color: var(--darker-bg);
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(0, 217, 255, 0.3);
+    }
+
+    .layer-option.active::after {
+        content: ' ✓';
+        font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .map-layer-selector {
+            top: 80px;
+            left: 10px;
+        }
+
+        .layer-selector-btn span {
+            display: none;
+        }
+
+        .layer-selector-btn {
+            padding: 0.7rem;
+            width: 45px;
+            height: 45px;
+            justify-content: center;
+        }
+
+        .layer-panel {
+            min-width: 180px;
+        }
+    }
+`;
+document.head.appendChild(layerStyles);
 
 // Crear instancia global
 const geoMap = new GeoMap();

@@ -204,7 +204,87 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         showWelcomeMessage();
     }, 500);
+
+    // Solicitar permiso de geolocalización automáticamente
+    setTimeout(() => {
+        requestLocationPermission();
+    }, 1500);
 });
+
+// Función para solicitar permiso de ubicación al inicio
+function requestLocationPermission() {
+    if ('geolocation' in navigator) {
+        // Verificar si ya hay permiso concedido
+        if (navigator.permissions) {
+            navigator.permissions.query({ name: 'geolocation' }).then((result) => {
+                if (result.state === 'prompt') {
+                    // Solo preguntar si no se ha respondido antes
+                    showLocationPrompt();
+                } else if (result.state === 'granted') {
+                    console.log('✅ Permiso de ubicación ya concedido');
+                }
+            }).catch(() => {
+                // Si no soporta permissions API, mostrar prompt directamente
+                showLocationPrompt();
+            });
+        } else {
+            // Fallback para navegadores sin Permissions API
+            showLocationPrompt();
+        }
+    }
+}
+
+function showLocationPrompt() {
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            console.log('✅ Permiso de ubicación concedido');
+            // Guardar que ya se concedió permiso
+            localStorage.setItem('location_permission', 'granted');
+        },
+        (error) => {
+            if (error.code === error.PERMISSION_DENIED) {
+                console.log('❌ Permiso de ubicación denegado');
+                showLocationDeniedMessage();
+            }
+        },
+        {
+            enableHighAccuracy: false,
+            timeout: 5000,
+            maximumAge: Infinity
+        }
+    );
+}
+
+function showLocationDeniedMessage() {
+    const message = document.createElement('div');
+    message.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 107, 107, 0.95);
+        color: #fff;
+        padding: 1rem 2rem;
+        border-radius: 15px;
+        font-weight: 600;
+        z-index: 99999;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.5s ease;
+        max-width: 90%;
+        text-align: center;
+    `;
+    message.innerHTML = `
+        <i class="fas fa-exclamation-triangle"></i>
+        Permiso de ubicación denegado. Algunas funciones pueden no estar disponibles.
+        <br><small>Puedes habilitarlo en la configuración de tu navegador</small>
+    `;
+    document.body.appendChild(message);
+
+    setTimeout(() => {
+        message.style.animation = 'slideDown 0.5s ease';
+        setTimeout(() => message.remove(), 500);
+    }, 5000);
+}
 
 // Función para crear partículas adicionales
 function createParticles() {
@@ -394,6 +474,28 @@ additionalStyles.textContent = `
         to {
             opacity: 1;
             transform: translateX(0);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(-50%) translateY(20px);
         }
     }
 

@@ -2,105 +2,84 @@
 class ThemeManager {
     constructor() {
         this.themes = {
-            dark: {
-                name: 'Oscuro (Predeterminado)',
-                icon: '🌙',
-                colors: {
-                    '--primary-color': '#00d9ff',
-                    '--secondary-color': '#00ffb3',
-                    '--accent-color': '#ff6b6b',
-                    '--dark-bg': '#0a1929',
-                    '--darker-bg': '#051018',
-                    '--card-bg': 'rgba(15, 30, 50, 0.8)',
-                    '--text-light': '#e0e0e0',
-                    '--text-dark': '#a0a0a0'
-                },
-                gradient: 'radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            },
             neon: {
                 name: 'Neón Cyberpunk',
                 icon: '⚡',
                 colors: {
-                    '--primary-color': '#ff00ff',
-                    '--secondary-color': '#00ffff',
-                    '--accent-color': '#ffff00',
-                    '--dark-bg': '#0d0221',
-                    '--darker-bg': '#050014',
-                    '--card-bg': 'rgba(13, 2, 33, 0.9)',
-                    '--text-light': '#ffffff',
-                    '--text-dark': '#b794f6'
+                    '--primary-color': '#a855f7',
+                    '--secondary-color': '#06b6d4',
+                    '--accent-color': '#f97316',
+                    '--dark-bg': '#18181b',
+                    '--darker-bg': '#09090b',
+                    '--card-bg': 'rgba(24, 24, 27, 0.9)',
+                    '--text-light': '#fafafa',
+                    '--text-dark': '#c084fc'
                 },
-                gradient: 'radial-gradient(ellipse at bottom, #1a0b2e 0%, #0d0221 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                gradient: 'radial-gradient(ellipse at bottom, #27272a 0%, #09090b 100%)'
             },
-            ocean: {
-                name: 'Océano Profundo',
-                icon: '🌊',
+            midnight: {
+                name: 'Medianoche Azul',
+                icon: '🌌',
                 colors: {
-                    '--primary-color': '#00d4ff',
-                    '--secondary-color': '#0095ff',
-                    '--accent-color': '#4dd0e1',
-                    '--dark-bg': '#001f3f',
-                    '--darker-bg': '#001529',
-                    '--card-bg': 'rgba(0, 31, 63, 0.85)',
-                    '--text-light': '#e3f2fd',
-                    '--text-dark': '#81d4fa'
+                    '--primary-color': '#3b7dd6',
+                    '--secondary-color': '#5b9ff5',
+                    '--accent-color': '#7eb8ff',
+                    '--dark-bg': '#0d1117',
+                    '--darker-bg': '#010409',
+                    '--card-bg': 'rgba(13, 17, 23, 0.85)',
+                    '--text-light': '#e6edf3',
+                    '--text-dark': '#7d8590'
                 },
-                gradient: 'radial-gradient(ellipse at bottom, #003d5c 0%, #001f3f 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                gradient: 'radial-gradient(ellipse at bottom, #161b22 0%, #010409 100%)'
             },
-            sunset: {
-                name: 'Atardecer',
-                icon: '🌅',
+            monochrome: {
+                name: 'Blanco y Negro',
+                icon: '⚪',
                 colors: {
-                    '--primary-color': '#ff6b35',
-                    '--secondary-color': '#f7931e',
-                    '--accent-color': '#ff4e50',
-                    '--dark-bg': '#2d1b2e',
-                    '--darker-bg': '#1a0f1b',
-                    '--card-bg': 'rgba(45, 27, 46, 0.85)',
-                    '--text-light': '#fff0e8',
-                    '--text-dark': '#ffb88c'
+                    '--primary-color': '#ffffff',
+                    '--secondary-color': '#d4d4d8',
+                    '--accent-color': '#a1a1aa',
+                    '--dark-bg': '#18181b',
+                    '--darker-bg': '#09090b',
+                    '--card-bg': 'rgba(24, 24, 27, 0.85)',
+                    '--text-light': '#fafafa',
+                    '--text-dark': '#a1a1aa'
                 },
-                gradient: 'radial-gradient(ellipse at bottom, #4a2545 0%, #2d1b2e 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                gradient: 'radial-gradient(ellipse at bottom, #27272a 0%, #09090b 100%)'
             },
-            forest: {
-                name: 'Bosque Místico',
-                icon: '🌲',
+            sepia: {
+                name: 'Sepia Vintage',
+                icon: '📻',
                 colors: {
-                    '--primary-color': '#4caf50',
-                    '--secondary-color': '#8bc34a',
-                    '--accent-color': '#66bb6a',
-                    '--dark-bg': '#1b2a1f',
-                    '--darker-bg': '#0f1813',
-                    '--card-bg': 'rgba(27, 42, 31, 0.85)',
-                    '--text-light': '#e8f5e9',
-                    '--text-dark': '#a5d6a7'
+                    '--primary-color': '#d4a574',
+                    '--secondary-color': '#b8956a',
+                    '--accent-color': '#9c8260',
+                    '--dark-bg': '#1a1410',
+                    '--darker-bg': '#0d0a08',
+                    '--card-bg': 'rgba(26, 20, 16, 0.85)',
+                    '--text-light': '#e8dfd6',
+                    '--text-dark': '#9c8260'
                 },
-                gradient: 'radial-gradient(ellipse at bottom, #2e4c34 0%, #1b2a1f 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                gradient: 'radial-gradient(ellipse at bottom, #2d2419 0%, #0d0a08 100%)'
             },
-            light: {
-                name: 'Luz del Día',
-                icon: '☀️',
+            slate: {
+                name: 'Gris Minimalista',
+                icon: '🎨',
                 colors: {
-                    '--primary-color': '#2196f3',
-                    '--secondary-color': '#1976d2',
-                    '--accent-color': '#ff9800',
-                    '--dark-bg': '#f5f5f5',
-                    '--darker-bg': '#ffffff',
-                    '--card-bg': 'rgba(255, 255, 255, 0.95)',
-                    '--text-light': '#212121',
-                    '--text-dark': '#757575'
+                    '--primary-color': '#64748b',
+                    '--secondary-color': '#94a3b8',
+                    '--accent-color': '#cbd5e1',
+                    '--dark-bg': '#1e293b',
+                    '--darker-bg': '#0f172a',
+                    '--card-bg': 'rgba(30, 41, 59, 0.85)',
+                    '--text-light': '#f1f5f9',
+                    '--text-dark': '#94a3b8'
                 },
-                gradient: 'linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%)',
-                mapStyle: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                gradient: 'radial-gradient(ellipse at bottom, #334155 0%, #0f172a 100%)'
             }
         };
 
-        this.currentTheme = localStorage.getItem('selectedTheme') || 'dark';
+        this.currentTheme = localStorage.getItem('selectedTheme') || 'neon';
         this.init();
     }
 
@@ -121,7 +100,7 @@ class ThemeManager {
         `;
         themeButton.style.cssText = `
             position: fixed;
-            bottom: 30px;
+            top: 90px;
             right: 30px;
             z-index: 9998;
         `;
@@ -224,37 +203,21 @@ class ThemeManager {
             particles.style.background = theme.gradient;
         }
 
-        // Ajustes específicos para tema claro
-        if (themeName === 'light') {
-            document.body.style.color = '#212121';
-            // Invertir algunos iconos
-            document.querySelectorAll('.hero-icon, .card-icon').forEach(icon => {
-                icon.style.filter = 'brightness(0.8)';
-            });
-        } else {
-            document.body.style.color = '#e0e0e0';
-            document.querySelectorAll('.hero-icon, .card-icon').forEach(icon => {
-                icon.style.filter = 'none';
-            });
-        }
+        // Ajustes para mejor legibilidad
+        document.body.style.color = '#e0e0e0';
+        document.querySelectorAll('.hero-icon, .card-icon').forEach(icon => {
+            icon.style.filter = 'none';
+        });
     }
 
     updateMapStyle(themeName) {
-        const theme = this.themes[themeName];
+        // Obtener capa preferida guardada o usar dark por defecto
+        const preferredLayer = localStorage.getItem('preferred_map_layer') || 'dark';
         
-        // Eliminar capa actual
-        geoMap.map.eachLayer((layer) => {
-            if (layer instanceof L.TileLayer) {
-                geoMap.map.removeLayer(layer);
-            }
-        });
-
-        // Agregar nueva capa
-        L.tileLayer(theme.mapStyle, {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(geoMap.map);
+        if (window.geoMap && window.geoMap.map) {
+            // Cambiar a la capa preferida del usuario
+            geoMap.changeMapLayer(preferredLayer);
+        }
     }
 
     showThemeChangeAnimation(themeName) {
@@ -482,7 +445,7 @@ themeStyles.textContent = `
         }
 
         #theme-toggle {
-            bottom: 20px;
+            top: 80px;
             right: 20px;
         }
 
